@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>인버터 점검 매뉴얼</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#f0a500">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="인버터점검">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;700&display=swap');
+
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2333;
+    --border: #30363d;
+    --accent: #f0a500;
+    --accent2: #e05c00;
+    --green: #3fb950;
+    --red: #f85149;
+    --blue: #58a6ff;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --warning: #d29922;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── TOP HEADER ── */
+  .top-header {
+    background: linear-gradient(135deg, #1a0a00 0%, #0d1117 60%);
+    border-bottom: 2px solid var(--accent);
+    padding: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .header-icon {
+    width: 40px; height: 40px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .header-text h1 { font-size: 17px; font-weight: 900; color: var(--accent); letter-spacing: -0.5px; }
+  .header-text p { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  /* ── DANGER BANNER ── */
+  .danger-banner {
+    background: linear-gradient(90deg, #2d0a0a, #1a0505);
+    border: 1px solid var(--red);
+    border-left: 4px solid var(--red);
+    margin: 12px;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 13px;
+  }
+  .danger-banner .d-title { color: var(--red); font-weight: 700; font-size: 14px; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .danger-banner ul { padding-left: 16px; color: #ffb3b0; }
+  .danger-banner li { margin-bottom: 3px; }
+
+  /* ── SECTION TABS ── */
+  .tabs {
+    display: flex;
+    padding: 0 12px;
+    gap: 6px;
+    margin-bottom: 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex-shrink: 0;
+    padding: 8px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text2);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .tab.active {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* ── PAGES ── */
+  .page { display: none; padding: 0 12px 80px; }
+  .page.active { display: block; }
+
+  /* ── SECTION CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-header.open { border-bottom-color: var(--accent); }
+  .card-icon {
+    width: 32px; height: 32px;
+    background: var(--surface2);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .card-title { font-size: 15px; font-weight: 700; flex: 1; }
+  .card-sub { font-size: 11px; color: var(--text2); margin-top: 1px; }
+  .chevron { color: var(--text2); transition: transform 0.3s; font-size: 12px; }
+  .chevron.open { transform: rotate(180deg); }
+  .card-body { display: none; padding: 0; }
+  .card-body.open { display: block; }
+
+  /* ── STEP LIST ── */
+  .step-section { padding: 14px 16px; }
+  .step-section + .step-section { border-top: 1px solid var(--border); }
+  .step-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent);
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .step-label.blue { color: var(--blue); }
+  .step-label.green { color: var(--green); }
+  .step-label.red { color: var(--red); }
+
+  .step-item {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 8px;
+    align-items: flex-start;
+  }
+  .step-num {
+    width: 22px; height: 22px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+    color: var(--text2);
+    margin-top: 1px;
+  }
+  .step-text { font-size: 14px; flex: 1; }
+  .step-text .tag {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    margin: 0 2px;
+  }
+  .tag-p { background: #1f2937; color: #60a5fa; border: 1px solid #374151; }
+  .tag-n { background: #1f1f2e; color: #a78bfa; border: 1px solid #374151; }
+  .tag-r { color: #f87171; font-weight: 700; }
+  .tag-s { color: #4ade80; font-weight: 700; }
+  .tag-t { color: #60a5fa; font-weight: 700; }
+  .tag-u { color: #f87171; font-weight: 700; }
+  .tag-v { color: #4ade80; font-weight: 700; }
+  .tag-w { color: #60a5fa; font-weight: 700; }
+
+  /* ── MEASUREMENT TABLE ── */
+  .meas-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 10px 0 4px;
+  }
+  .meas-table th {
+    background: var(--surface2);
+    padding: 8px 10px;
+    text-align: center;
+    font-weight: 700;
+    color: var(--text2);
+    font-size: 12px;
+    border: 1px solid var(--border);
+  }
+  .meas-table td {
+    padding: 8px 10px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .val-good { color: var(--green); font-weight: 700; font-family: 'JetBrains Mono', monospace; font-size: 14px; }
+  .val-ol { color: var(--warning); font-weight: 700; font-family: 'JetBrains Mono', monospace; font-size: 14px; }
+
+  /* ── FAULT GUIDE ── */
+  .fault-grid { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; }
+  .fault-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--red);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .fault-symptom { font-size: 13px; font-weight: 700; color: var(--red); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .fault-action { font-size: 13px; color: var(--text); }
+  .fault-action li { margin-bottom: 4px; padding-left: 4px; }
+  .fault-action li::marker { color: var(--accent); }
+
+  /* ── INFO BOX ── */
+  .info-box {
+    background: #0d1f0d;
+    border: 1px solid var(--green);
+    border-left: 3px solid var(--green);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin: 10px 0;
+    font-size: 13px;
+    color: #9be9a8;
+  }
+  .info-box .ib-title { font-weight: 700; margin-bottom: 6px; color: var(--green); }
+
+  .warn-box {
+    background: #1c1500;
+    border: 1px solid var(--warning);
+    border-left: 3px solid var(--warning);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin: 10px 0;
+    font-size: 13px;
+    color: #e3b341;
+  }
+  .warn-box .wb-title { font-weight: 700; margin-bottom: 6px; }
+
+  /* ── FLOW DIAGRAM ── */
+  .flow { display: flex; flex-direction: column; align-items: center; gap: 0; margin: 10px 0; }
+  .flow-box {
+    width: 100%;
+    max-width: 280px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .flow-box.start { border-color: var(--blue); color: var(--blue); font-weight: 700; }
+  .flow-box.check { border-color: var(--accent); }
+  .flow-box.ok { border-color: var(--green); color: var(--green); }
+  .flow-box.ng { border-color: var(--red); color: var(--red); }
+  .flow-arrow { color: var(--text2); font-size: 18px; line-height: 1.4; }
+  .flow-split { display: flex; gap: 12px; width: 100%; max-width: 280px; }
+  .flow-split .flow-box { flex: 1; font-size: 12px; }
+
+  /* ── SPEC LIST ── */
+  .spec-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-key { color: var(--text2); }
+  .spec-val { font-weight: 700; font-family: 'JetBrains Mono', monospace; color: var(--text); }
+  .spec-val.good { color: var(--green); }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    z-index: 100;
+  }
+  .nav-btn {
+    flex: 1;
+    padding: 10px 4px 8px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 10px;
+    color: var(--text2);
+    transition: color 0.2s;
+    border: none;
+    background: none;
+    font-family: 'Noto Sans KR', sans-serif;
+  }
+  .nav-btn .nav-icon { font-size: 20px; display: block; margin-bottom: 2px; }
+  .nav-btn.active { color: var(--accent); }
+
+  /* ── OVERVIEW CIRCUIT ── */
+  .circuit-overview {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+  .circuit-blocks {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex-wrap: nowrap;
+    margin: 14px 0 8px;
+  }
+  .cblock {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 8px;
+    text-align: center;
+    min-width: 64px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .cblock:hover, .cblock.hl { border-color: var(--accent); background: #1a1200; }
+  .cblock-icon { font-size: 22px; }
+  .cblock-name { font-size: 10px; font-weight: 700; color: var(--text2); margin-top: 4px; }
+  .cblock.hl .cblock-name { color: var(--accent); }
+  .carr { color: var(--text2); font-size: 18px; align-self: center; }
+
+  /* ── BADGE ── */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .badge-ok { background: #1a3a1a; color: var(--green); }
+  .badge-ng { background: #3a1a1a; color: var(--red); }
+  .badge-warn { background: #2a2000; color: var(--warning); }
+</style>
+</head>
+<body>
+
+<!-- TOP HEADER -->
+<div class="top-header">
+  <div class="header-icon">⚡</div>
+  <div class="header-text">
+    <h1>인버터 점검 매뉴얼</h1>
+    <p>정엔지니어링(주) · 현장용 모바일 가이드</p>
+  </div>
+  <button id="installBtn" onclick="installApp()" style="
+    display:none;
+    flex-shrink:0;
+    background:#f0a500;
+    color:#000;
+    border:none;
+    border-radius:8px;
+    padding:8px 12px;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+    font-family:'Noto Sans KR',sans-serif;
+    line-height:1.3;
+    text-align:center;
+  ">📲 앱<br>설치</button>
+</div>
+
+<!-- iOS 설치 안내 배너 -->
+<div id="iosBanner" style="
+  display:none;
+  background:#1a1200;
+  border:1px solid #f0a500;
+  border-left:4px solid #f0a500;
+  margin:10px 12px 0;
+  border-radius:8px;
+  padding:12px 14px;
+  font-size:13px;
+  color:#e3b341;
+  position:relative;
+">
+  <button onclick="document.getElementById('iosBanner').style.display='none'" style="
+    position:absolute; top:8px; right:10px;
+    background:none; border:none; color:#8b949e;
+    font-size:18px; cursor:pointer; line-height:1;
+  ">✕</button>
+  <div style="font-weight:700; margin-bottom:6px; color:#f0a500;">📲 아이폰에 앱으로 설치하기</div>
+  하단 <strong>공유 버튼(□↑)</strong> 탭 → <strong>"홈 화면에 추가"</strong> 선택<br>
+  <span style="font-size:11px; color:#8b949e; margin-top:4px; display:block;">설치 후 오프라인에서도 사용 가능합니다</span>
+</div>
+
+<!-- TABS -->
+<div style="height:12px"></div>
+<div class="tabs" id="tabBar">
+  <button class="tab active" onclick="showPage('overview')">📋 개요</button>
+  <button class="tab" onclick="showPage('converter')">🔌 컨버터부</button>
+  <button class="tab" onclick="showPage('capacitor')">🔋 평활회로</button>
+  <button class="tab" onclick="showPage('inverter')">⚡ 인버터부</button>
+  <button class="tab" onclick="showPage('fault')">🔧 고장진단</button>
+  <button class="tab" onclick="showPage('problems')">⚠️ 문제별 해결</button>
+</div>
+
+<!-- ════════════════════════════════
+     PAGE: 개요
+════════════════════════════════ -->
+<div class="page active" id="page-overview">
+
+  <!-- 위험 배너 -->
+  <div class="danger-banner">
+    <div class="d-title">⛔ 작업 전 반드시 확인</div>
+    <ul>
+      <li>전원 차단 후 <strong>최소 5분 이상</strong> 대기 (콘덴서 잔류전압 위험)</li>
+      <li>DC 단자대 전압 <strong>반드시 멀티미터로 0V 확인</strong> 후 작업</li>
+      <li>테스터기 리드선 절연 상태 확인</li>
+      <li>모터 부하 분리 후 단독 측정</li>
+    </ul>
+  </div>
+
+  <!-- 내부 구성 블록 -->
+  <div class="circuit-overview">
+    <div style="font-weight:700; font-size:14px; margin-bottom:4px;">인버터 내부 구성도</div>
+    <div style="font-size:12px; color:var(--text2);">각 블록을 탭하여 해당 점검으로 이동</div>
+    <div class="circuit-blocks">
+      <div class="cblock" onclick="showPage('converter'); highlightBlock(this)">
+        <div class="cblock-icon">🔌</div>
+        <div class="cblock-name">컨버터부</div>
+      </div>
+      <div class="carr">→</div>
+      <div class="cblock" onclick="showPage('capacitor'); highlightBlock(this)">
+        <div class="cblock-icon">🔋</div>
+        <div class="cblock-name">평활회로</div>
+      </div>
+      <div class="carr">→</div>
+      <div class="cblock" onclick="showPage('inverter'); highlightBlock(this)">
+        <div class="cblock-icon">⚡</div>
+        <div class="cblock-name">인버터부</div>
+      </div>
+      <div class="carr">→</div>
+      <div class="cblock">
+        <div class="cblock-icon">🔄</div>
+        <div class="cblock-name">모터</div>
+      </div>
+    </div>
+    <div style="font-size:11px; color:var(--text2)">AC 3상 입력 → 정류 → 평활 → 가변주파수 AC 출력</div>
+  </div>
+
+  <!-- 점검 순서 -->
+  <div class="card">
+    <div class="card-header open" onclick="toggleCard(this)">
+      <div class="card-icon">📝</div>
+      <div><div class="card-title">점검 순서 및 준비물</div><div class="card-sub">작업 전 체크리스트</div></div>
+      <span class="chevron open">▼</span>
+    </div>
+    <div class="card-body open">
+      <div class="step-section">
+        <div class="step-label">📦 준비물</div>
+        <div class="step-item"><div class="step-num">1</div><div class="step-text">디지털 멀티미터 (다이오드 모드 / 저항 모드 / 캐패시턴스 모드 지원)</div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-text">절연 장갑 (600V 이상 내전압)</div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-text">작업 기록지 (측정값 기록용)</div></div>
+      </div>
+      <div class="step-section">
+        <div class="step-label">🔢 점검 순서</div>
+        <div class="step-item"><div class="step-num">1</div><div class="step-text">전원 차단 → 5분 대기 → DC 전압 0V 확인</div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-text"><strong>컨버터부</strong> 다이오드 점검 (R·S·T 상 ↔ DC+/DC-)</div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-text"><strong>평활회로</strong> 캐패시터 용량 점검 (DC+ ↔ DC-)</div></div>
+        <div class="step-item"><div class="step-num">4</div><div class="step-text"><strong>인버터부</strong> 다이오드 + 트랜지스터 점검 (U·V·W 상)</div></div>
+        <div class="step-item"><div class="step-num">5</div><div class="step-text">이상 발견 시 해당 소자 교체 후 재측정</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 정상값 요약 -->
+  <div class="card">
+    <div class="card-header open" onclick="toggleCard(this)">
+      <div class="card-icon">📊</div>
+      <div><div class="card-title">정상 측정값 한눈에 보기</div><div class="card-sub">측정 전 참고</div></div>
+      <span class="chevron open">▼</span>
+    </div>
+    <div class="card-body open">
+      <div class="step-section">
+        <div class="spec-row">
+          <span class="spec-key">다이오드 정방향 전압</span>
+          <span class="spec-val good">0.4 ~ 0.9 V</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-key">다이오드 역방향</span>
+          <span class="spec-val good">O.L (무한대)</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-key">캐패시터 용량</span>
+          <span class="spec-val good">1000 mF ±10%</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-key">트랜지스터 저항</span>
+          <span class="spec-val good">200 ~ 300 kΩ</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════
+     PAGE: 컨버터부
+════════════════════════════════ -->
+<div class="page" id="page-converter">
+
+  <div class="warn-box">
+    <div class="wb-title">⚠️ 컨버터부란?</div>
+    3상 교류(AC)를 직류(DC)로 변환하는 부분입니다. 6개의 정류 다이오드(상부 3개, 하부 3개)로 구성되며, 이 다이오드가 고장나면 인버터가 전혀 동작하지 않거나 과열됩니다.
+  </div>
+
+  <!-- 상부 다이오드 -->
+  <div class="card">
+    <div class="card-header open" onclick="toggleCard(this)">
+      <div class="card-icon">⬆️</div>
+      <div><div class="card-title">상부 다이오드 점검</div><div class="card-sub">R·S·T 상 ↔ DC+ 단자</div></div>
+      <span class="chevron open">▼</span>
+    </div>
+    <div class="card-body open">
+      <div class="step-section">
+        <div class="step-label blue">🔵 정방향 측정 (정상: 0.4~0.9V)</div>
+        <div class="info-box">
+          <div class="ib-title">테스터기 설정: 다이오드 MODE</div>
+          적색봉(P) → 입력 상 단자 / 흑색봉(N) → DC+ 단자
+        </div>
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-text"><span class="tag-r">R상</span> 단자에 <span class="tag tag-p">P(적색)</span> → DC+ 단자에 <span class="tag tag-n">N(흑색)</span></div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-text"><span class="tag-s">S상</span> 단자에 <span class="tag tag-p">P(적색)</span> → DC+ 단자에 <span class="tag tag-n">N(흑색)</span></div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-text"><span class="tag-t">T상</span> 단자에 <span class="tag tag-p">P(적색)</span> → DC+ 단자에 <span class="tag tag-n">N(흑색)</span></div>
+        </div>
+        <table class="meas-table">
+          <tr><th>측정</th><th>정상값</th><th>불량판정</th></tr>
+          <tr><td>정방향</td><td class="val-good">0.4 ~ 0.9 V</td><td><span class="badge badge-ng">0V 또는 O.L = 불량</span></td></tr>
+        </table>
+      </div>
+      <div class="step-section">
+        <div class="step-label red">🔴 역방향 측정 (정상: O.L)</div>
+        <div class="info-box">
+          <div class="ib-title">테스터기 설정: 다이오드 MODE</div>
+          흑색봉(N) → 입력 상 단자 / 적색봉(P) → DC+ 단자
+        </div>
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div class="step-text"><span class="tag-r">R상</span> 단자에 <span class="tag tag-n">N(흑색)</span> → DC+ 단자에 <span class="tag tag-p">P(적색)</span></div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div class="step-text"><span class="tag-s">S상</span> 단자에 <span class="tag tag-n">N(흑색)</span> → DC+ 단자에 <span class="tag tag-p">P(적색)</span></div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div class="step-text"><span class="tag-t">T상</span> 단자에 <span class="tag tag-n">N(흑색)</span> → DC+ 단자에 <span class="tag tag-p">P(적색)</span></div>
+        </div>
+        <table class="meas-table">
+          <tr><th>측정</th><th>정상값</th><th>불량판정</th></tr>
+          <tr><td>역방향</td><td class="val-ol">O.L</td><td><span class="badge badge-ng">전압값 표시 = 단락 불량</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 하부 다이오드 -->
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-icon">⬇️</div>
+      <div><div class="card-title">하부 다이오드 점검</div><div class="card-sub">R·S·T 상 ↔ DC- 단자</div></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="step-section">
+        <div class="step-label blue">🔵 정방향 측정 (정상: 0.4~0.9V)</div>
+        <div class="info-box">
+          <div class="ib-title">테스터기 설정: 다이오드 MODE</div>
+          흑색봉(N) → 입력 상 단자 / 적색봉(P) → DC- 단자
+        </div>
+        <div class="step-item"><div class="step-num">1</div><div class="step-text"><span class="tag-r">R상</span> 단자에 <span class="tag tag-n">N(흑색)</span> → DC- 단자에 <span class="tag tag-p">P(적색)</span></div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-text"><span class="tag-s">S상</span> 단자에 <span class="tag tag-n">N(흑색)</span> → DC- 단자에 <span class="tag tag-p">P(적색)</span></div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-text"><span class="tag-t">T상</span> 단자에 <span class="tag tag-n">N(흑색)</span> → DC- 단자에 <span class="tag tag-p">P(적색)</span></div></div>
+        <table class="meas-table">
+          <tr><th>측정</th><th>정상값</th><th>불량판정</th></tr>
+          <tr><td>정방향</td><td class="val-good">0.4 ~ 0.9 V</td><td><span class="badge badge-ng">0V 또는 O.L = 불량</span></td></tr>
+        </table>
+      </div>
+      <div class="step-section">
+        <div class="step-label red">🔴 역방향 측정 (정상: O.L)</div>
+        <div class="info-box">
+          <div class="ib-title">테스터기 설정: 다이오드 MODE</div>
+          적색봉(P) → 입력 상 단자 / 흑색봉(N) → DC- 단자
+        </div>
+        <div class="step-item"><div class="step-num">1</div><div class="step-text"><span class="tag-r">R상</span> 단자에 <span class="tag tag-p">P(적색)</span> → DC- 단자에 <span class="tag tag-n">N(흑색)</span></div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-text"><span class="tag-s">S상</span> 단자에 <span class="tag tag-p">P(적색)</span> → DC- 단자에 <span class="tag tag-n">N(흑색)</span></div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-text"><span class="tag-t">T상</span> 단자에 <span class="tag tag-p">P(적색)</span> → DC- 단자에 <span class="tag tag-n">N(흑색)</span></div></div>
+        <table class="meas-table">
+          <tr><th>측정</th><th>정상값</th><th>불량판정</th></tr>
+          <tr><td>역방향</td><td class="val-ol">O.L</td><td><span class="badge badge-ng">전압값 표시 = 단락 불량</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 컨버터 판정 -->
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-icon">⚖️</div>
+      <div><div class="card-title">측정값 판정 기준</div><div class="card-sub">이 값이 나오면?</div></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="step-section">
+        <div class="spec-row"><span class="spec-key">정방향 0.4~0.9V + 역방향 O.L</span><span class="badge badge-ok">✅ 정상</span></div>
+        <div class="spec-row"><span class="spec-key">정방향 0V (단락)</span><span class="badge badge-ng">❌ 다이오드 단락 불량</span></div>
+        <div class="spec-row"><span class="spec-key">정방향 O.L (개방)</span><span class="badge badge-ng">❌ 다이오드 개방 불량</span></div>
+        <div class="spec-row"><span class="spec-key">역방향에서 전압값 표시</span><span class="badge badge-ng">❌ 역내압 파괴 불량</span></div>
+        <div class="spec-row"><span class="spec-key">특정 상만 다른 값</span><span class="badge badge-warn">⚠️ 해당 상 다이오드 교체</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════
+     PAGE: 평활회로
+════════════════════════════════ -->
+<div class="page" id="page-capacitor">
+
+  <div class="warn-box">
+    <div class="wb-title">⚠️ 평활회로부란?</div>
+    정류된 맥동 직류를 평탄한 직류로 만드는 전해 콘덴서입니다. 용량이 떨어지면 출력 전압 리플이 커져 모터 진동·소음·과열의 원인이 됩니다. <strong>전원 차단 후 잔류전압 완전 방전 확인 필수!</strong>
+  </div>
+
+  <div class="card">
+    <div class="card-header open" onclick="toggleCard(this)">
+      <div class="card-icon">🔋</div>
+      <div><div class="card-title">캐패시터 용량 측정</div><div class="card-sub">DC+ ↔ DC- 단자 측정</div></div>
+      <span class="chevron open">▼</span>
+    </div>
+    <div class="card-body open">
+      <div class="step-section">
+        <div class="step-label green">📋 측정 방법</div>
+        <div class="step-item"><div class="step-num">1</div><div class="step-text">전원 차단 → <strong>5분 이상 대기</strong> → DC 전압 0V 확인</div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-text">테스터기를 <strong>캐패시턴스(F) 모드</strong>로 변경</div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-text">적색봉(+) → <strong>DC+ 단자</strong>, 흑색봉(-) → <strong>DC- 단자</strong></div></div>
+        <div class="step-item"><div class="step-num">4</div><div class="step-text">표시값 읽기 (안정될 때까지 수초 대기)</div></div>
+
+        <div class="warn-box" style="margin-top:10px">
+          <div class="wb-title">⚠️ 주의</div>
+          캐패시터 측정 시 역극성 연결 금지! 전해콘덴서는 극성이 있으므로 반드시 DC+ → 적색봉, DC- → 흑색봉으로 연결하세요.
+        </div>
+
+        <table class="meas-table">
+          <tr><th>항목</th><th>정상 측정값</th><th>허용 범위</th></tr>
+          <tr><td>캐패시터 용량</td><td class="val-good">1000 mF</td><td class="val-good">900 ~ 1100 mF</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-icon">⚖️</div>
+      <div><div class="card-title">측정값 판정 기준</div><div class="card-sub">언제 교체해야 하나?</div></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="step-section">
+        <div class="spec-row"><span class="spec-key">900 ~ 1100 mF (±10%)</span><span class="badge badge-ok">✅ 정상</span></div>
+        <div class="spec-row"><span class="spec-key">700 ~ 900 mF (용량 저하)</span><span class="badge badge-warn">⚠️ 교체 검토</span></div>
+        <div class="spec-row"><span class="spec-key">700 mF 미만</span><span class="badge badge-ng">❌ 즉시 교체</span></div>
+        <div class="spec-row"><span class="spec-key">O.L 또는 0 표시</span><span class="badge badge-ng">❌ 완전 불량 교체</span></div>
+      </div>
+      <div class="step-section">
+        <div class="step-label">🔍 육안 점검도 함께</div>
+        <div class="step-item"><div class="step-num">1</div><div class="step-text">콘덴서 상단 <strong>팽창(부풀음)</strong> 여부 확인</div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-text"><strong>전해액 누액</strong> 흔적 확인 (갈색/검은 얼룩)</div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-text">안전변 <strong>파열</strong> 여부 확인</div></div>
+        <div class="info-box">팽창·누액·파열 발견 시 용량 측정값과 무관하게 즉시 교체!</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════
+     PAGE: 인버터부
+════════════════════════════════ -->
+<div class="page" id="page-inverter">
+
+  <div class="warn-box">
+    <div class="wb-title">⚠️ 인버터부란?</div>
+    직류(DC)를 가변 주파수의 3상 교류(AC)로 변환하여 모터에 공급하는 부분입니다. IGBT 트랜지스터와 환류 다이오드로 구성되며, 과전류·과열에 가장 취약한 부분입니다.
+  </div>
+
+  <!-- 상부 다이오드 -->
+  <div class="card">
+    <div class="card-header open" onclick="toggleCard(this)">
+      <div class="card-icon">⬆️</div>
+      <div><div class="card-title">인버터 상부 다이오드 점검</div><div class="card-sub">U·V·W 상 ↔ DC+ 단자</div></div>
+      <span class="chevron open">▼</span>
+    </div>
+    <div class="card-body open">
+      <div class="step-section">
+        <div class="step-label blue">🔵 정방향 측정 (정상: 0.4~0.9V)</div>
+        <div class="info-box"><div class="ib-title">테스터기: 다이오드 MODE</div>적색봉(P) → U/V/W 단자 / 흑색봉(N) → DC+ 단자</div>
+        <div class="step-item"><div class="step-num">1</div><div class="step-text"><span class="tag-u">U상</span> 단자에 <span class="tag tag-p">P(적색)</span> → DC+ 단자에 <span class="tag tag-n">N(흑색)</span></div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-text"><span class="tag-v">V상</span> 단자에 <span class="tag tag-p">P(적색)</span> → DC+ 단자에 <span class="tag tag-n">N(흑색)</span></div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-text"><span class="tag-w">W상</span> 단자에 <span class="tag tag-p">P(적색)</span> → DC+ 단자에 <span class="tag tag-n">N(흑색)</span></div></div>
+      </div>
+      <div class="step-section">
+        <div class="step-label red">🔴 역방향 측정 (정상: O.L)</div>
+        <div class="info-box"><div class="ib-title">테스터기: 다이오드 MODE</div>흑색봉(N) → U/V/W 단자 / 적색봉(P) → DC+ 단자</div>
+        <div class="step-item"><div class="step-num">1</div><div class="step-text"><span class="tag-u">U상</span> 단자에 <span class="tag tag-n">N(흑색)</span> → DC+ 단자에 <span class="tag tag-p">P(적색)</span></div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-text"><span class="tag-v">V상</span> 단자에 <span class="tag tag-n">N(흑색)</span> → DC+ 단자에 <span class="tag tag-p">P(적색)</span></div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-text"><span class="tag-w">W상</span> 단자에 <span class="tag tag-n">N(흑색)</span> → DC+ 단자에 <span class="tag tag-p">P(적색)</span></div></div>
+        <table class="meas-table">
+          <tr><th>방향</th><th>정상값</th><th>불량</th></tr>
+          <tr><td>정방향</td><td class="val-good">0.4 ~ 0.9 V</td><td><span class="badge badge-ng">0V/O.L = 불량</span></td></tr>
+          <tr><td>역방향</td><td class="val-ol">O.L</td><td><span class="badge badge-ng">전압 표시 = 불량</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 하부 다이오드 -->
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-icon">⬇️</div>
+      <div><div class="card-title">인버터 하부 다이오드 점검</div><div class="card-sub">U·V·W 상 ↔ DC- 단자</div></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="step-section">
+        <div class="step-label blue">🔵 정방향 측정 (정상: 0.4~0.9V)</div>
+        <div class="info-box"><div class="ib-title">테스터기: 다이오드 MODE</div>흑색봉(N) → U/V/W 단자 / 적색봉(P) → DC- 단자</div>
+        <div class="step-item"><div class="step-num">1</div><div class="step-text"><span class="tag-u">U상</span> 단자에 <span class="tag tag-n">N(흑색)</span> → DC- 단자에 <span class="tag tag-p">P(적색)</span></div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-text"><span class="tag-v">V상</span> 단자에 <span class="tag tag-n">N(흑색)</span> → DC- 단자에 <span class="tag tag-p">P(적색)</span></div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-text"><span class="tag-w">W상</span> 단자에 <span class="tag tag-n">N(흑색)</span> → DC- 단자에 <span class="tag tag-p">P(적색)</span></div></div>
+      </div>
+      <div class="step-section">
+        <div class="step-label red">🔴 역방향 측정 (정상: O.L)</div>
+        <div class="info-box"><div class="ib-title">테스터기: 다이오드 MODE</div>적색봉(P) → U/V/W 단자 / 흑색봉(N) → DC- 단자</div>
+        <div class="step-item"><div class="step-num">1</div><div class="step-text"><span class="tag-u">U상</span> 단자에 <span class="tag tag-p">P(적색)</span> → DC- 단자에 <span class="tag tag-n">N(흑색)</span></div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-text"><span class="tag-v">V상</span> 단자에 <span class="tag tag-p">P(적색)</span> → DC- 단자에 <span class="tag tag-n">N(흑색)</span></div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-text"><span class="tag-w">W상</span> 단자에 <span class="tag tag-p">P(적색)</span> → DC- 단자에 <span class="tag tag-n">N(흑색)</span></div></div>
+        <table class="meas-table">
+          <tr><th>방향</th><th>정상값</th><th>불량</th></tr>
+          <tr><td>정방향</td><td class="val-good">0.4 ~ 0.9 V</td><td><span class="badge badge-ng">0V/O.L = 불량</span></td></tr>
+          <tr><td>역방향</td><td class="val-ol">O.L</td><td><span class="badge badge-ng">전압 표시 = 불량</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 트랜지스터(IGBT) -->
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-icon">🔬</div>
+      <div><div class="card-title">트랜지스터(IGBT) 점검</div><div class="card-sub">저항 모드 측정</div></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="step-section">
+        <div class="step-label">📋 측정 방법</div>
+        <div class="info-box"><div class="ib-title">테스터기: 저항(Ω) 모드 — 200kΩ 이상 레인지</div>각 출력 상 단자와 DC+, DC- 단자 간 저항 측정</div>
+        <div class="step-item"><div class="step-num">1</div><div class="step-text"><span class="tag-u">U상</span> ↔ DC+ 저항 측정</div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-text"><span class="tag-v">V상</span> ↔ DC+ 저항 측정</div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-text"><span class="tag-w">W상</span> ↔ DC+ 저항 측정</div></div>
+        <div class="step-item"><div class="step-num">4</div><div class="step-text"><span class="tag-u">U상</span> ↔ DC- 저항 측정</div></div>
+        <div class="step-item"><div class="step-num">5</div><div class="step-text"><span class="tag-v">V상</span> ↔ DC- 저항 측정</div></div>
+        <div class="step-item"><div class="step-num">6</div><div class="step-text"><span class="tag-w">W상</span> ↔ DC- 저항 측정</div></div>
+        <table class="meas-table">
+          <tr><th>항목</th><th>정상값</th><th>불량판정</th></tr>
+          <tr><td>저항값</td><td class="val-good">200 ~ 300 kΩ</td><td><span class="badge badge-ng">0Ω 또는 O.L = 불량</span></td></tr>
+        </table>
+        <div class="warn-box" style="margin-top:10px">
+          <div class="wb-title">판정 기준</div>
+          <strong>0Ω (단락)</strong> → IGBT 단락 파괴, 즉시 교체<br>
+          <strong>O.L (개방)</strong> → IGBT 개방 파괴, 즉시 교체<br>
+          <strong>3상 불균일</strong> → 낮은 값 해당 소자 교체
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════
+     PAGE: 고장진단
+════════════════════════════════ -->
+<div class="page" id="page-fault">
+
+  <div style="padding: 4px 0 10px; font-size:13px; color:var(--text2)">증상별로 어디를 어떻게 점검해야 하는지 바로 확인하세요.</div>
+
+  <div class="fault-grid">
+
+    <div class="fault-item">
+      <div class="fault-symptom">🚫 인버터가 전혀 기동 안 됨</div>
+      <ol class="fault-action">
+        <li>컨버터부 다이오드 <strong>정방향/역방향 전체 6개</strong> 측정</li>
+        <li>다이오드 단락(0V) 또는 개방(O.L) → 해당 다이오드 교체</li>
+        <li>캐패시터 용량 측정 → 700mF 미만이면 교체</li>
+        <li>인버터부 IGBT 저항 측정 → 0Ω 단락 소자 교체</li>
+      </ol>
+    </div>
+
+    <div class="fault-item">
+      <div class="fault-symptom">🌡️ 인버터 과열 / 과열 알람 발생</div>
+      <ol class="fault-action">
+        <li>인버터부 IGBT <strong>6개 저항 모두</strong> 측정 → 불균일 여부 확인</li>
+        <li>컨버터 다이오드 역방향 측정 → O.L이 아니면 누설전류로 과열</li>
+        <li>캐패시터 용량 저하 → 리플 증가로 인한 과열, 교체</li>
+        <li>방열판 팬 동작 확인 (별도)</li>
+      </ol>
+    </div>
+
+    <div class="fault-item">
+      <div class="fault-symptom">⚡ 출력 전압 불균형 (모터 진동·소음)</div>
+      <ol class="fault-action">
+        <li>인버터부 <strong>U·V·W 상별</strong> 상부/하부 다이오드 모두 측정</li>
+        <li>특정 상 다이오드 불량 → 해당 상 IGBT 모듈 교체</li>
+        <li>컨버터부 특정 상 다이오드 측정 → R/S/T 중 불량 상 교체</li>
+      </ol>
+    </div>
+
+    <div class="fault-item">
+      <div class="fault-symptom">🔋 DC 전압 이상 (낮거나 높음)</div>
+      <ol class="fault-action">
+        <li>컨버터 다이오드 <strong>정방향</strong> 측정 → 0.4V 미만이면 단락, 교체</li>
+        <li>캐패시터 <strong>육안 점검</strong> (팽창·누액) 후 용량 측정</li>
+        <li>용량 ±10% 초과 이탈 시 교체</li>
+      </ol>
+    </div>
+
+    <div class="fault-item">
+      <div class="fault-symptom">💥 인버터 OC(과전류) 알람 반복</div>
+      <ol class="fault-action">
+        <li>인버터부 IGBT 저항 측정 → <strong>0Ω 단락</strong> 소자 즉시 교체</li>
+        <li>상부/하부 다이오드 역방향 측정 → 전압값 나오면 단락, 교체</li>
+        <li>모터 절연 저항 별도 점검 (모터 단락 여부)</li>
+      </ol>
+    </div>
+
+    <div class="fault-item">
+      <div class="fault-symptom">🔴 특정 상만 출력 안 됨</div>
+      <ol class="fault-action">
+        <li>해당 출력 상(U/V/W) <strong>상부 + 하부 다이오드 모두</strong> 측정</li>
+        <li>해당 상 IGBT 저항 측정 (DC+ 및 DC- 각각)</li>
+        <li>개방 또는 단락 소자 교체 → 재측정으로 확인</li>
+      </ol>
+    </div>
+
+  </div>
+
+  <!-- 플로우차트 -->
+  <div class="card" style="margin-top:4px">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-icon">🗺️</div>
+      <div><div class="card-title">고장 점검 흐름도</div><div class="card-sub">순서대로 따라가세요</div></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="step-section">
+        <div class="flow">
+          <div class="flow-box start">인버터 이상 발생</div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box check">① 컨버터부 다이오드 점검<br><small>6개 정방향 + 역방향</small></div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-split">
+            <div class="flow-box ng">불량 발견<br>→ 다이오드 교체</div>
+            <div class="flow-box ok">정상<br>↓ 다음 단계</div>
+          </div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box check">② 캐패시터 용량 점검<br><small>DC+ ↔ DC- 측정</small></div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-split">
+            <div class="flow-box ng">700mF 미만<br>→ 콘덴서 교체</div>
+            <div class="flow-box ok">정상<br>↓ 다음 단계</div>
+          </div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box check">③ 인버터부 다이오드 점검<br><small>U·V·W 정방향 + 역방향</small></div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-box check">④ IGBT 트랜지스터 저항 점검<br><small>6점 측정 200~300kΩ</small></div>
+          <div class="flow-arrow">↓</div>
+          <div class="flow-split">
+            <div class="flow-box ng">불량 소자<br>→ IGBT 교체</div>
+            <div class="flow-box ok">전체 정상<br>→ 제어부 점검</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="nav-btn active" id="nav-overview" onclick="showPage('overview')">
+    <span class="nav-icon">📋</span>개요
+  </button>
+  <button class="nav-btn" id="nav-converter" onclick="showPage('converter')">
+    <span class="nav-icon">🔌</span>컨버터
+  </button>
+  <button class="nav-btn" id="nav-capacitor" onclick="showPage('capacitor')">
+    <span class="nav-icon">🔋</span>평활
+  </button>
+  <button class="nav-btn" id="nav-inverter" onclick="showPage('inverter')">
+    <span class="nav-icon">⚡</span>인버터
+  </button>
+  <button class="nav-btn" id="nav-fault" onclick="showPage('fault')">
+    <span class="nav-icon">🔧</span>고장진단
+  </button>
+  <button class="nav-btn" id="nav-problems" onclick="showPage('problems')">
+    <span class="nav-icon">⚠️</span>문제해결
+  </button>
+</div>
+
+<!-- ════════════════════════════════
+     PAGE: 문제별 해결
+════════════════════════════════ -->
+<div class="page" id="page-problems">
+
+  <div style="padding: 4px 0 10px; font-size:13px; color:var(--text2)">현장에서 자주 발생하는 대표 문제 유형별 원인·점검·해결 방법을 정리했습니다.</div>
+
+  <!-- ① 고조파 (Harmonics) -->
+  <div class="card">
+    <div class="card-header open" onclick="toggleCard(this)">
+      <div class="card-icon">〰️</div>
+      <div><div class="card-title">고조파 (Harmonics) 과다</div><div class="card-sub">기기 과열·보호계전기 오동작·통신 장해</div></div>
+      <span class="chevron open">▼</span>
+    </div>
+    <div class="card-body open">
+      <div class="step-section">
+        <div class="step-label">❓ 왜 발생하나?</div>
+        <div style="font-size:13px; color:var(--text); line-height:1.8">
+          인버터의 정류회로(컨버터부)는 교류를 직류로 변환할 때 <strong>비선형 전류</strong>를 소비합니다. 이 불규칙한 전류가 전원계통에 기본파(50/60Hz)의 정수배 주파수 성분인 <strong>5차·7차·11차·13차 고조파</strong>를 발생시킵니다.
+        </div>
+      </div>
+      <div class="step-section">
+        <div class="step-label red">🚨 증상 / 피해</div>
+        <div class="step-item"><div class="step-num">·</div><div class="step-text">변압기·모터·전선 <strong>과열 및 소손</strong></div></div>
+        <div class="step-item"><div class="step-num">·</div><div class="step-text">역률 저하 → 전기요금 증가</div></div>
+        <div class="step-item"><div class="step-num">·</div><div class="step-text">보호계전기 <strong>오부동작</strong></div></div>
+        <div class="step-item"><div class="step-num">·</div><div class="step-text">콘덴서 뱅크 과열·폭발 위험</div></div>
+        <div class="step-item"><div class="step-num">·</div><div class="step-text">통신선 유도 장해, 정밀기기 오동작</div></div>
+      </div>
+      <div class="step-section">
+        <div class="step-label green">✅ 점검·해결 방법</div>
+        <div class="step-item"><div class="step-num">1</div><div class="step-text"><strong>AC 라인 리액터 설치</strong> — 인버터 입력 측에 설치, 고조파를 약 <strong>50% 저감</strong></div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-text"><strong>DC 리액터 설치</strong> — 직류 측 맥동(Ripple) 억제, AC 리액터와 병용 시 <strong>55% 이상</strong> 저감</div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-text"><strong>캐리어 주파수 조정</strong> — 파라미터에서 캐리어 주파수를 높이면 고주파 스펙트럼 분산 (단, 인버터 발열·누설전류 증가 주의)</div></div>
+        <div class="step-item"><div class="step-num">4</div><div class="step-text"><strong>능동형 고조파 필터(AHF)</strong> — 고조파를 실시간 검출·상쇄, 최대 97% 저감 (고비용)</div></div>
+        <div class="step-item"><div class="step-num">5</div><div class="step-text">콘덴서 뱅크에 <strong>직렬 리액터</strong> 설치 — 제5고조파 공진 방지, 리액턴스율 6~13% 적용</div></div>
+        <div class="warn-box" style="margin-top:8px">
+          <div class="wb-title">⚠️ 캐리어 주파수 파라미터 (예시)</div>
+          캐리어 주파수 높임(2kHz→8kHz) → 모터 소음 감소, 파형 개선<br>
+          캐리어 주파수 낮춤 → 인버터 발열·누설전류 감소<br>
+          <strong>메이커별 파라미터명 확인 필수</strong> (예: LS iG5 H39, Yaskawa C6-02)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ② OL — 과부하 -->
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-icon">🔴</div>
+      <div><div class="card-title">OL — 과부하 알람 (Overload)</div><div class="card-sub">OL1 모터과부하 / OL2 인버터과부하</div></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="step-section">
+        <div class="step-label">❓ 발생 조건</div>
+        <div style="font-size:13px">
+          <strong>OL1</strong> : 모터에 정격전류 이상이 일정 시간 이상 흐를 때 (전자 써멀 릴레이 기능)<br>
+          <strong>OL2</strong> : 인버터 정격전류의 <strong>150% 이상</strong> 전류가 60초 이상 지속될 때
+        </div>
+      </div>
+      <div class="step-section">
+        <div class="step-label red">🚨 주요 원인</div>
+        <div class="step-item"><div class="step-num">·</div><div class="step-text">기계적 부하 증가 (베어링 불량, 냉각팬 막힘, 과적)</div></div>
+        <div class="step-item"><div class="step-num">·</div><div class="step-text">가감속 시간이 너무 짧아 과도전류 발생</div></div>
+        <div class="step-item"><div class="step-num">·</div><div class="step-text">모터 정격전류 파라미터 잘못 설정</div></div>
+        <div class="step-item"><div class="step-num">·</div><div class="step-text">인버터 용량 대비 모터 용량 과대 (kW가 아닌 <strong>정격전류 기준</strong>으로 선정해야 함)</div></div>
+        <div class="step-item"><div class="step-num">·</div><div class="step-text">저속 운전 시 냉각 부족으로 과열 → 써멀 트립</div></div>
+      </div>
+      <div class="step-section">
+        <div class="step-label green">✅ 점검·해결 방법</div>
+        <div class="step-item"><div class="step-num">1</div><div class="step-text">클램프 미터로 <strong>3상 출력 전류 실측</strong> → 정격전류 초과 여부 확인</div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-text"><strong>가감속 시간 파라미터 증가</strong> (가속시간 C1-01, 감속시간 C1-02)</div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-text"><strong>모터 정격전류 파라미터 재확인</strong> (모터 명판 기준으로 재설정)</div></div>
+        <div class="step-item"><div class="step-num">4</div><div class="step-text">저속 운전 시 발생 → <strong>캐리어 주파수 낮춤</strong> 또는 강제 냉각팬 추가</div></div>
+        <div class="step-item"><div class="step-num">5</div><div class="step-text">반복 발생 시 <strong>인버터 정격전류 > 모터 정격전류</strong>가 맞는지 재검토, 인버터 용량 업</div></div>
+        <table class="meas-table" style="margin-top:10px">
+          <tr><th>파라미터</th><th>항목</th><th>조치</th></tr>
+          <tr><td>E2-01 (야스카와)</td><td>모터 정격전류</td><td>명판값으로 재설정</td></tr>
+          <tr><td>C1-01/02</td><td>가감속 시간</td><td>크게 설정</td></tr>
+          <tr><td>C6-02</td><td>캐리어 주파수</td><td>저속 시 낮춤</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ③ OC — 과전류 -->
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-icon">⚡</div>
+      <div><div class="card-title">OC — 과전류 알람 (Overcurrent)</div><div class="card-sub">가장 빈번한 인버터 트립 원인</div></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="step-section">
+        <div class="step-label red">🚨 주요 원인</div>
+        <div class="step-item"><div class="step-num">1</div><div class="step-text">가감속 시간이 너무 짧음 → 순간 과도전류</div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-text">갑작스러운 부하 변동 또는 차단</div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-text">모터 케이블 또는 모터 <strong>단락(출력 단락)</strong></div></div>
+        <div class="step-item"><div class="step-num">4</div><div class="step-text">IGBT 스위칭 소자 <strong>단락 파괴</strong> (SC알람과 동반)</div></div>
+        <div class="step-item"><div class="step-num">5</div><div class="step-text">접지 불량 → 지락(GF) 전류</div></div>
+        <div class="step-item"><div class="step-num">6</div><div class="step-text">모터 파라미터(V/f 특성, 정격전류) 잘못 설정</div></div>
+      </div>
+      <div class="step-section">
+        <div class="step-label green">✅ 점검·해결 순서</div>
+        <div class="step-item"><div class="step-num">1</div><div class="step-text"><strong>모터 출력 케이블 분리</strong> 후 인버터 단독 운전 → OC 미발생이면 모터/케이블 문제</div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-text">모터 케이블 및 모터 <strong>절연 저항 측정</strong> (500V 메거, 1MΩ 이상 정상)</div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-text">인버터부 IGBT <strong>저항 측정</strong> (200~300kΩ, 0Ω이면 단락 → IGBT 교체)</div></div>
+        <div class="step-item"><div class="step-num">4</div><div class="step-text">파라미터 <strong>가감속 시간 증가</strong>, V/f 특성 재조정</div></div>
+        <div class="step-item"><div class="step-num">5</div><div class="step-text"><strong>접지 저항 측정</strong> → 10Ω 이하로 접지 개선</div></div>
+        <div class="info-box" style="margin-top:8px">
+          <div class="ib-title">SC 알람과의 구분</div>
+          SC(단락) 알람이 리셋 안 될 때 → 모터 케이블 분리 후 재운전. 그래도 SC 발생 시 IGBT 소손으로 판정 → 인버터부 점검 탭 참고
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ④ OV — 과전압 -->
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-icon">🔺</div>
+      <div><div class="card-title">OV — 주회로 과전압 (Overvoltage)</div><div class="card-sub">감속 중 또는 회생 부하에서 자주 발생</div></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="step-section">
+        <div class="step-label red">🚨 주요 원인</div>
+        <div class="step-item"><div class="step-num">1</div><div class="step-text"><strong>감속 시간이 너무 짧음</strong> → 모터 회생에너지가 DC 버스로 역류 → 전압 상승</div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-text">크레인·컨베이어 등 <strong>회생 부하</strong>에서 제동에너지 처리 불가</div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-text">입력 전압 자체가 규격 초과 (상용 전압 변동)</div></div>
+        <div class="step-item"><div class="step-num">4</div><div class="step-text">캐패시터 열화로 전압 평활 능력 저하</div></div>
+      </div>
+      <div class="step-section">
+        <div class="step-label green">✅ 점검·해결 방법</div>
+        <div class="step-item"><div class="step-num">1</div><div class="step-text"><strong>감속 시간 파라미터 증가</strong> (C1-02) — 감속 완만하게</div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-text"><strong>제동 저항기(BRD) 추가</strong> — 회생에너지를 열로 소비, 용량에 맞게 선정</div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-text">입력 전압 실측 → <strong>380V±10% 이내</strong> 확인 (초과 시 전원 측 조치)</div></div>
+        <div class="step-item"><div class="step-num">4</div><div class="step-text">캐패시터 용량 측정 → 900mF 미만이면 교체</div></div>
+        <div class="step-item"><div class="step-num">5</div><div class="step-text">회생 부하가 빈번한 경우 <strong>회생형 인버터(AFE) 교체</strong> 검토</div></div>
+        <table class="meas-table" style="margin-top:10px">
+          <tr><th>점검 항목</th><th>정상 범위</th></tr>
+          <tr><td>입력 전압 (3상)</td><td class="val-good">380V ± 10%</td></tr>
+          <tr><td>DC 버스 전압</td><td class="val-good">약 537V (380V 입력 기준)</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⑤ OH — 과열 -->
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-icon">🌡️</div>
+      <div><div class="card-title">OH — 히트싱크 과열 알람</div><div class="card-sub">방열 문제 또는 과부하 운전</div></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="step-section">
+        <div class="step-label red">🚨 주요 원인</div>
+        <div class="step-item"><div class="step-num">1</div><div class="step-text">냉각팬 고장 또는 방열핀에 <strong>먼지 막힘</strong></div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-text">주변 온도 <strong>45°C 초과</strong> (권장 설치 환경 초과)</div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-text">장기간 과부하 운전 (정격 초과 전류)</div></div>
+        <div class="step-item"><div class="step-num">4</div><div class="step-text">캐리어 주파수가 너무 높음 → IGBT 스위칭 손실 증가</div></div>
+        <div class="step-item"><div class="step-num">5</div><div class="step-text">인버터 간격 좁게 설치 → 상호 가열</div></div>
+      </div>
+      <div class="step-section">
+        <div class="step-label green">✅ 점검·해결 방법</div>
+        <div class="step-item"><div class="step-num">1</div><div class="step-text"><strong>냉각팬 동작 확인</strong> → 소음·진동 이상 시 즉시 교체</div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-text"><strong>방열핀 에어 청소</strong> — A4 용지 흡착 테스트 (붙지 않으면 필터 막힘)</div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-text">주변 온도 측정 → <strong>45°C 이하</strong> 유지, 환기 개선 또는 냉방</div></div>
+        <div class="step-item"><div class="step-num">4</div><div class="step-text"><strong>캐리어 주파수 낮춤</strong> → 발열 감소 (모터 소음 약간 증가 감수)</div></div>
+        <div class="step-item"><div class="step-num">5</div><div class="step-text">인버터 간 <strong>최소 이격 거리</strong> 확보 (제조사 권장값 확인)</div></div>
+        <div class="info-box" style="margin-top:8px">
+          <div class="ib-title">참고: 온도 10도 법칙</div>
+          주변 온도 10°C 상승 시 인버터 수명이 약 절반으로 단축됩니다. 설치 환경 관리가 수명을 크게 좌우합니다.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⑥ UV — 저전압 -->
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-icon">🔻</div>
+      <div><div class="card-title">UV — 저전압 알람 (Undervoltage)</div><div class="card-sub">전원 이상 또는 컨버터 고장</div></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="step-section">
+        <div class="step-label red">🚨 주요 원인</div>
+        <div class="step-item"><div class="step-num">1</div><div class="step-text">입력 전압 저하 또는 결상 (1상 단선)</div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-text">컨버터부 다이오드 개방 불량</div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-text">캐패시터 용량 대폭 저하</div></div>
+        <div class="step-item"><div class="step-num">4</div><div class="step-text">돌입전류 제한용 초기 충전 저항 불량</div></div>
+      </div>
+      <div class="step-section">
+        <div class="step-label green">✅ 점검·해결 방법</div>
+        <div class="step-item"><div class="step-num">1</div><div class="step-text">입력 단자 R·S·T <strong>3상 전압 실측</strong> → 결상·불균형(±5% 이상) 확인</div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-text">컨버터부 다이오드 <strong>정방향 측정</strong> → 개방(O.L) 다이오드 교체</div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-text">캐패시터 용량 측정 → 900mF 미만 교체</div></div>
+        <div class="step-item"><div class="step-num">4</div><div class="step-text">초기 충전 저항(NTC 서미스터) 저항값 측정 → 단선 시 교체</div></div>
+        <table class="meas-table" style="margin-top:10px">
+          <tr><th>점검 항목</th><th>정상 범위</th><th>불량 판정</th></tr>
+          <tr><td>입력 3상 전압</td><td class="val-good">380V ±10%</td><td><span class="badge badge-ng">결상 or ±5% 이상 불균형</span></td></tr>
+          <tr><td>캐패시터</td><td class="val-good">900~1100mF</td><td><span class="badge badge-ng">900mF 미만 교체</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⑦ 모터 진동·소음 -->
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-icon">📳</div>
+      <div><div class="card-title">모터 진동·소음 이상</div><div class="card-sub">특정 주파수에서 공진 또는 파형 왜곡</div></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="step-section">
+        <div class="step-label red">🚨 주요 원인</div>
+        <div class="step-item"><div class="step-num">1</div><div class="step-text">특정 운전 주파수에서 기계 공진 발생</div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-text">캐리어 주파수가 낮아 모터에서 구동음(찍찍·윙윙) 발생</div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-text">출력 전압 3상 불균형 (특정 상 IGBT 불량)</div></div>
+        <div class="step-item"><div class="step-num">4</div><div class="step-text">V/f 특성 설정 불량으로 저속 시 토크 부족 → 헌팅(진동)</div></div>
+      </div>
+      <div class="step-section">
+        <div class="step-label green">✅ 점검·해결 방법</div>
+        <div class="step-item"><div class="step-num">1</div><div class="step-text"><strong>주파수 점프 기능</strong> 활용 — 공진 주파수 대역을 건너뛰도록 설정</div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-text"><strong>캐리어 주파수 상향</strong> (예: 3kHz → 8kHz) → 가청 소음 감소</div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-text">출력 U·V·W <strong>3상 전압 균형</strong> 실측 → 불균형 시 인버터부 다이오드/IGBT 점검</div></div>
+        <div class="step-item"><div class="step-num">4</div><div class="step-text">토크 부족 시 <strong>V/f 부스트 전압 파라미터</strong> (E1-08, E1-10) 소폭 조정</div></div>
+        <div class="warn-box" style="margin-top:8px">
+          <div class="wb-title">캐리어 주파수 높이면?</div>
+          모터 소음 감소 ✅ · 파형 개선 ✅<br>
+          인버터 발열 증가 ⚠️ · 누설전류 증가 ⚠️ · 인버터 정격전류 감소 ⚠️
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⑧ GF — 지락 -->
+  <div class="card">
+    <div class="card-header" onclick="toggleCard(this)">
+      <div class="card-icon">⬇️</div>
+      <div><div class="card-title">GF — 지락 알람 (Ground Fault)</div><div class="card-sub">절연 불량 또는 배선 손상</div></div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="card-body">
+      <div class="step-section">
+        <div class="step-label green">✅ 점검·해결 방법</div>
+        <div class="step-item"><div class="step-num">1</div><div class="step-text">모터 출력 케이블 분리 → <strong>절연 저항 측정</strong> (500V 메거, 각 상↔접지)</div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-text">케이블 <strong>1MΩ 미만</strong> → 케이블 교체</div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-text">모터 자체 <strong>절연 저항 측정</strong> → 1MΩ 미만 시 모터 재권선 또는 교체</div></div>
+        <div class="step-item"><div class="step-num">4</div><div class="step-text">케이블 분리 후도 GF 알람 → 인버터 내부 전류 센서 불량 점검</div></div>
+        <table class="meas-table" style="margin-top:10px">
+          <tr><th>측정 대상</th><th>사용 기기</th><th>정상값</th></tr>
+          <tr><td>모터 케이블 절연</td><td>500V 메거</td><td class="val-good">1MΩ 이상</td></tr>
+          <tr><td>모터 권선 절연</td><td>500V 메거</td><td class="val-good">1MΩ 이상</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    document.getElementById('nav-' + name).classList.add('active');
+    const tabs = document.querySelectorAll('.tab');
+    const order = ['overview','converter','capacitor','inverter','fault','problems'];
+    const idx = order.indexOf(name);
+    if (tabs[idx]) tabs[idx].classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function toggleCard(header) {
+    const body = header.nextElementSibling;
+    const chevron = header.querySelector('.chevron');
+    const isOpen = body.classList.contains('open');
+    body.classList.toggle('open', !isOpen);
+    chevron.classList.toggle('open', !isOpen);
+    header.classList.toggle('open', !isOpen);
+  }
+
+  function highlightBlock(el) {
+    document.querySelectorAll('.cblock').forEach(b => b.classList.remove('hl'));
+    el.classList.add('hl');
+    setTimeout(() => el.classList.remove('hl'), 1500);
+  }
+</script>
+
+<script>
+  // PWA Service Worker 등록
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(() => console.log('SW 등록 완료 — 오프라인 사용 가능'))
+        .catch(err => console.log('SW 등록 실패:', err));
+    });
+  }
+
+  // ── 안드로이드/Chrome: 설치 버튼 표시 ──
+  let deferredPrompt = null;
+  const installBtn = document.getElementById('installBtn');
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.style.display = 'block'; // 버튼 표시
+  });
+
+  function installApp() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then((result) => {
+      if (result.outcome === 'accepted') {
+        installBtn.style.display = 'none';
+      }
+      deferredPrompt = null;
+    });
+  }
+
+  // 설치 완료 시 버튼 숨김
+  window.addEventListener('appinstalled', () => {
+    installBtn.style.display = 'none';
+    deferredPrompt = null;
+  });
+
+  // ── 아이폰(iOS Safari): 설치 안내 배너 표시 ──
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isInStandaloneMode = window.navigator.standalone === true;
+  const iosBannerDismissed = sessionStorage.getItem('iosBannerDismissed');
+
+  if (isIos && !isInStandaloneMode && !iosBannerDismissed) {
+    document.getElementById('iosBanner').style.display = 'block';
+  }
+
+  // iOS 배너 닫을 때 세션 저장
+  document.getElementById('iosBanner').querySelector('button').addEventListener('click', () => {
+    sessionStorage.setItem('iosBannerDismissed', '1');
+  });
+</script>
+</body>
+</html>
